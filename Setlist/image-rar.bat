@@ -1,7 +1,8 @@
 @echo off
 setlocal enabledelayedexpansion
+cd /d "%~dp0"
 
-set "SOURCE_IMG=image_81861b2c.jpg"
+set "SOURCE_IMG=image.jpg"
 
 if not exist "%SOURCE_IMG%" (
     echo Error: "%SOURCE_IMG%" not found in this folder!
@@ -28,26 +29,20 @@ for %%F in (*.rar) do (
 
     echo Processing: !BASE_NAME!
 
-    :: 1. Copy image_81861b2c.jpg to "Track Name.jpg" in the main folder
     copy /Y "%SOURCE_IMG%" "!TARGET_JPG!" >nul
 
-    :: 2. Extract the RAR to a clean temporary folder
     mkdir "_temp_rar" 2>nul
     "%WINRAR%" x -ibck -o+ "%%F" "_temp_rar\" >nul
 
-    :: 3. Delete all old .jpg files inside the extracted folders
     del /S /Q "_temp_rar\*.jpg" >nul 2>&1
 
-    :: 4. Copy the new .jpg into the extracted subfolder
     for /D %%D in ("_temp_rar\*") do (
         copy /Y "!TARGET_JPG!" "%%D\!TARGET_JPG!" >nul
     )
 
-    :: 5. Delete the old messy .rar and pack a clean one with just the single folder
     del /Q "%%F"
     "%WINRAR%" a -ibck -ep1 -r "%%F" "_temp_rar\*" >nul
 
-    :: 6. Clean up the temporary folder
     rmdir /S /Q "_temp_rar"
 )
 
