@@ -1,0 +1,175 @@
+{
+  "tracks": [
+    {
+      "title": "Splintertone - Darling - I",
+      "file": "Splintertone - Darling - I.wav",
+      "type": "audio",
+      "cover": "Splintertone - Darling - I.jpg"
+    }
+    ,
+    {
+      "title": "Splintertone - Darling - II",
+      "file": "Splintertone - Darling - II.wav",
+      "type": "audio",
+      "cover": "Splintertone - Darling - II.jpg"
+    }
+    ,
+    {
+      "title": "Splintertone - Dreamer Part I - I",
+      "file": "Splintertone - Dreamer Part I - I.wav",
+      "type": "audio",
+      "cover": "Splintertone - Dreamer Part I - I.jpg"
+    }
+    ,
+    {
+      "title": "Splintertone - Dreamer Part I - II",
+      "file": "Splintertone - Dreamer Part I - II.wav",
+      "type": "audio",
+      "cover": "Splintertone - Dreamer Part I - II.jpg"
+    }
+    ,
+    {
+      "title": "Splintertone - Emotion - I",
+      "file": "Splintertone - Emotion - I.wav",
+      "type": "audio",
+      "cover": "Splintertone - Emotion - I.jpg"
+    }
+    ,
+    {
+      "title": "Splintertone - Emotion - II",
+      "file": "Splintertone - Emotion - II.wav",
+      "type": "audio",
+      "cover": "Splintertone - Emotion - II.jpg"
+    }
+    ,
+    {
+      "title": "Splintertone - Holidays - I",
+      "file": "Splintertone - Holidays - I.wav",
+      "type": "audio",
+      "cover": "Splintertone - Holidays - I.jpg"
+    }
+    ,
+    {
+      "title": "Splintertone - Holidays - II",
+      "file": "Splintertone - Holidays - II.wav",
+      "type": "audio",
+      "cover": "Splintertone - Holidays - II.jpg"
+    }
+    ,
+    {
+      "title": "Splintertone - Now Is The Future - I",
+      "file": "Splintertone - Now Is The Future - I.wav",
+      "type": "audio",
+      "cover": "Splintertone - Now Is The Future - I.jpg"
+    }
+    ,
+    {
+      "title": "Splintertone - Now Is The Future - II",
+      "file": "Splintertone - Now Is The Future - II.wav",
+      "type": "audio",
+      "cover": "Splintertone - Now Is The Future - II.jpg"
+    }
+  ],
+  "rars": [
+    {
+      "title": "Splintertone - Darling - I",
+      "file": "Splintertone - Darling - I.rar"
+    }
+    ,
+    {
+      "title": "Splintertone - Darling - II",
+      "file": "Splintertone - Darling - II.rar"
+    }
+    ,
+    {
+      "title": "Splintertone - Dreamer Part I - I",
+      "file": "Splintertone - Dreamer Part I - I.rar"
+    }
+    ,
+    {
+      "title": "Splintertone - Dreamer Part I - II",
+      "file": "Splintertone - Dreamer Part I - II.rar"
+    }
+    ,
+    {
+      "title": "Splintertone - Emotion - I",
+      "file": "Splintertone - Emotion - I.rar"
+    }
+    ,
+    {
+      "title": "Splintertone - Emotion - II",
+      "file": "Splintertone - Emotion - II.rar"
+    }
+    ,
+    {
+      "title": "Splintertone - Holidays - I",
+      "file": "Splintertone - Holidays - I.rar"
+    }
+    ,
+    {
+      "title": "Splintertone - Holidays - II",
+      "file": "Splintertone - Holidays - II.rar"
+    }
+    ,
+    {
+      "title": "Splintertone - Now Is The Future - I",
+      "file": "Splintertone - Now Is The Future - I.rar"
+    }
+    ,
+    {
+      "title": "Splintertone - Now Is The Future - II",
+      "file": "Splintertone - Now Is The Future - II.rar"
+    }
+  ],
+  "txts": [
+    {
+      "title": "Splintertone - Darling - I",
+      "file": "Splintertone - Darling - I.txt"
+    }
+    ,
+    {
+      "title": "Splintertone - Darling - II",
+      "file": "Splintertone - Darling - II.txt"
+    }
+    ,
+    {
+      "title": "Splintertone - Dreamer Part I - I",
+      "file": "Splintertone - Dreamer Part I - I.txt"
+    }
+    ,
+    {
+      "title": "Splintertone - Dreamer Part I - II",
+      "file": "Splintertone - Dreamer Part I - II.txt"
+    }
+    ,
+    {
+      "title": "Splintertone - Emotion - I",
+      "file": "Splintertone - Emotion - I.txt"
+    }
+    ,
+    {
+      "title": "Splintertone - Emotion - II",
+      "file": "Splintertone - Emotion - II.txt"
+    }
+    ,
+    {
+      "title": "Splintertone - Holidays - I",
+      "file": "Splintertone - Holidays - I.txt"
+    }
+    ,
+    {
+      "title": "Splintertone - Holidays - II",
+      "file": "Splintertone - Holidays - II.txt"
+    }
+    ,
+    {
+      "title": "Splintertone - Now Is The Future - I",
+      "file": "Splintertone - Now Is The Future - I.txt"
+    }
+    ,
+    {
+      "title": "Splintertone - Now Is The Future - II",
+      "file": "Splintertone - Now Is The Future - II.txt"
+    }
+  ]
+}
