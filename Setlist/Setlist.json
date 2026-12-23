@@ -1,6 +1,34 @@
 {
   "tracks": [
     {
+      "title": "Splintertone - Cherie - I",
+      "file": "Splintertone - Cherie - I.wav",
+      "type": "audio",
+      "cover": "Splintertone - Cherie - I.jpg"
+    }
+    ,
+    {
+      "title": "Splintertone - Cherie - II",
+      "file": "Splintertone - Cherie - II.wav",
+      "type": "audio",
+      "cover": "Splintertone - Cherie - II.jpg"
+    }
+    ,
+    {
+      "title": "Splintertone - Cold Rain - I",
+      "file": "Splintertone - Cold Rain - I.wav",
+      "type": "audio",
+      "cover": "Splintertone - Cold Rain - I.jpg"
+    }
+    ,
+    {
+      "title": "Splintertone - Cold Rain - II",
+      "file": "Splintertone - Cold Rain - II.wav",
+      "type": "audio",
+      "cover": "Splintertone - Cold Rain - II.jpg"
+    }
+    ,
+    {
       "title": "Splintertone - Darling - I",
       "file": "Splintertone - Darling - I.wav",
       "type": "audio",
@@ -72,6 +100,26 @@
   ],
   "rars": [
     {
+      "title": "Splintertone - Cherie - I",
+      "file": "Splintertone - Cherie - I.rar"
+    }
+    ,
+    {
+      "title": "Splintertone - Cherie - II",
+      "file": "Splintertone - Cherie - II.rar"
+    }
+    ,
+    {
+      "title": "Splintertone - Cold Rain - I",
+      "file": "Splintertone - Cold Rain - I.rar"
+    }
+    ,
+    {
+      "title": "Splintertone - Cold Rain - II",
+      "file": "Splintertone - Cold Rain - II.rar"
+    }
+    ,
+    {
       "title": "Splintertone - Darling - I",
       "file": "Splintertone - Darling - I.rar"
     }
@@ -122,6 +170,26 @@
     }
   ],
   "txts": [
+    {
+      "title": "Splintertone - Cherie - I",
+      "file": "Splintertone - Cherie - I.txt"
+    }
+    ,
+    {
+      "title": "Splintertone - Cherie - II",
+      "file": "Splintertone - Cherie - II.txt"
+    }
+    ,
+    {
+      "title": "Splintertone - Cold Rain - I",
+      "file": "Splintertone - Cold Rain - I.txt"
+    }
+    ,
+    {
+      "title": "Splintertone - Cold Rain - II",
+      "file": "Splintertone - Cold Rain - II.txt"
+    }
+    ,
     {
       "title": "Splintertone - Darling - I",
       "file": "Splintertone - Darling - I.txt"

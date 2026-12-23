@@ -1,6 +1,6 @@
 const BASE_PATH = "Setlist/";
 const JSON_URL = BASE_PATH + "Setlist.json";
-const PINNED_URL = BASE_PATH + "Pinned.json";
+const PINNED_PREFIX = BASE_PATH + "Pinned ";
 const INITIAL_VISIBLE_LIMIT = 10;
 const VIDEO_EXTS = [".mp4", ".webm", ".mkv", ".mov"];
 
@@ -31,6 +31,11 @@ const btnFullscreen = document.getElementById("btn-fullscreen");
 
 const pinnedSectionEl = document.getElementById("pinned-section");
 const pinnedListEl = document.getElementById("pinned-list");
+const dynamicPinnedContainer = document.createElement("div");
+if (pinnedSectionEl && pinnedSectionEl.parentNode) {
+  pinnedSectionEl.parentNode.insertBefore(dynamicPinnedContainer, pinnedSectionEl);
+  pinnedSectionEl.classList.add("hidden"); // Hide the single static template
+}
 const trackListEl = document.getElementById("track-list");
 const btnShowMoreTracks = document.getElementById("btn-show-more-tracks");
 const downloadListEl = document.getElementById("download-list");
@@ -196,29 +201,48 @@ function renderSetlist() {
     .map((t, i) => ({ ...t, index: i }))
     .filter((t) => !t.isPinned);
 
-  if (pinnedItems.length > 0) {
-    pinnedSectionEl.classList.remove("hidden");
-    pinnedListEl.innerHTML = pinnedItems
-      .map((t) => {
-        const active = t.index === currentIndex;
-        const dur = trackDurations[getMediaFile(t)] || "";
-        const meta = parseTrackMeta(t.title);
-        return `
-          <div class="pinned-card track-row ${active ? "active" : ""}" role="option" aria-selected="${active}" data-index="${t.index}">
-            ${renderRowMedia(t, active, isPlaying)}
-            <div class="track-info">
-              <div class="name-group">
-                <div class="t-title">${meta.songTitle}</div>
-                <div class="t-sub">${meta.artist}${dur ? ` • ${dur}` : ""}</div>
+  // Group pinned tracks by their pinGroup number (1, 2, 3...)
+  const groupedPins = {};
+  pinnedItems.forEach((t) => {
+    if (!groupedPins[t.pinGroup]) groupedPins[t.pinGroup] = [];
+    groupedPins[t.pinGroup].push(t);
+  });
+
+  const groupKeys = Object.keys(groupedPins).sort((a, b) => Number(a) - Number(b));
+
+  if (groupKeys.length > 0) {
+    dynamicPinnedContainer.innerHTML = groupKeys
+      .map((groupNum) => {
+        const itemsHtml = groupedPins[groupNum]
+          .map((t) => {
+            const active = t.index === currentIndex;
+            const dur = trackDurations[getMediaFile(t)] || "";
+            const meta = parseTrackMeta(t.title);
+            return `
+              <div class="pinned-card track-row ${active ? "active" : ""}" role="option" aria-selected="${active}" data-index="${t.index}">
+                ${renderRowMedia(t, active, isPlaying)}
+                <div class="track-info">
+                  <div class="name-group">
+                    <div class="t-title">${meta.songTitle}</div>
+                    <div class="t-sub">${meta.artist}${dur ? ` • ${dur}` : ""}</div>
+                  </div>
+                </div>
               </div>
+            `;
+          })
+          .join("");
+
+        return `
+          <section class="panel-section pinned-section">
+            <div class="pinned-grid" role="listbox">
+              ${itemsHtml}
             </div>
-          </div>
+          </section>
         `;
       })
       .join("");
   } else {
-    pinnedSectionEl.classList.add("hidden");
-    pinnedListEl.innerHTML = "";
+    dynamicPinnedContainer.innerHTML = "";
   }
 
   const activeRegularPos = regularItems.findIndex((t) => t.index === currentIndex);
@@ -499,29 +523,37 @@ async function initSetlist() {
 
     downloadItems = [...rars, ...txts];
 
-    let pinnedTitles = [];
-    try {
-      const pinRes = await fetch(`${PINNED_URL}?t=${Date.now()}`);
-      if (pinRes.ok) {
+    const pinnedGroup = [];
+    const allPinnedTitles = new Set();
+    let pinIdx = 1;
+
+    while (true) {
+      try {
+        const pinUrl = `${BASE_PATH}${encodeURIComponent(`Pinned ${pinIdx}.json`)}?t=${Date.now()}`;
+        const pinRes = await fetch(pinUrl);
+        if (!pinRes.ok) break;
+
         const pinData = await pinRes.json();
         if (Array.isArray(pinData)) {
-          pinnedTitles = pinData.map((s) => String(s).trim().toLowerCase());
+          const titles = pinData.map((s) => String(s).trim().toLowerCase());
+          titles.forEach((pinnedTitle) => {
+            allPinnedTitles.add(pinnedTitle);
+            const matches = rawTracks.filter(
+              (t) => t.title.trim().toLowerCase() === pinnedTitle
+            );
+            matches.forEach((found) => {
+              pinnedGroup.push({ ...found, isPinned: true, pinGroup: pinIdx });
+            });
+          });
         }
+        pinIdx++;
+      } catch (_) {
+        break;
       }
-    } catch (_) {}
-
-    const pinnedGroup = [];
-    pinnedTitles.forEach((pinnedTitle) => {
-      const matches = rawTracks.filter(
-        (t) => t.title.trim().toLowerCase() === pinnedTitle
-      );
-      matches.forEach((found) => {
-        pinnedGroup.push({ ...found, isPinned: true });
-      });
-    });
+    }
 
     const regularGroup = rawTracks
-      .filter((t) => !pinnedTitles.includes(t.title.trim().toLowerCase()))
+      .filter((t) => !allPinnedTitles.has(t.title.trim().toLowerCase()))
       .map((t) => ({ ...t, isPinned: false }));
 
     tracks = [...pinnedGroup, ...regularGroup];
@@ -618,7 +650,7 @@ btnRepeat.addEventListener("click", () => {
 });
 
 // Queue & Pinned Clicks
-pinnedListEl.addEventListener("click", handleTrackRowClick);
+dynamicPinnedContainer.addEventListener("click", handleTrackRowClick);
 trackListEl.addEventListener("click", handleTrackRowClick);
 
 // Show More / Show Less Toggles

@@ -2,6 +2,9 @@
 setlocal enabledelayedexpansion
 cd /d "%~dp0"
 
+:: === SET HOW MANY PINNED GROUPS YOU WANT HERE ===
+set "PINNED_COUNT=3"
+
 set "out=Setlist.json"
 echo {> "%out%"
 
@@ -57,8 +60,12 @@ echo   ]>> "%out%"
 
 echo }>> "%out%"
 
-if not exist "Pinned.json" (
-    echo []> "Pinned.json"
+:: === GENERATE PINNED 1.json .. PINNED N.json ===
+for /L %%I in (1,1,%PINNED_COUNT%) do (
+    if not exist "Pinned %%I.json" (
+        echo []> "Pinned %%I.json"
+        echo Created "Pinned %%I.json"
+    )
 )
 
 endlocal
