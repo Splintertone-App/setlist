@@ -214,7 +214,8 @@ function renderSetlist() {
     dynamicPinnedContainer.innerHTML = groupKeys
       .map((groupNum) => {
         const itemsHtml = groupedPins[groupNum]
-          .map((t) => {
+          .map((t, idx) => {
+            const num = String(idx + 1).padStart(2, "0");
             const active = t.index === currentIndex;
             const dur = trackDurations[getMediaFile(t)] || "";
             const meta = parseTrackMeta(t.title);
@@ -222,6 +223,7 @@ function renderSetlist() {
               <div class="pinned-card track-row ${active ? "active" : ""}" role="option" aria-selected="${active}" data-index="${t.index}">
                 ${renderRowMedia(t, active, isPlaying)}
                 <div class="track-info">
+                  <span class="num">${num}</span>
                   <div class="name-group">
                     <div class="t-title">${meta.songTitle}</div>
                     <div class="t-sub">${meta.artist}${dur ? ` • ${dur}` : ""}</div>
@@ -286,6 +288,7 @@ function renderSetlist() {
       : `SHOW MORE (${extraCount})`;
   }
 }
+
 
 function renderDownloads() {
   const totalItems = downloadItems.length;
