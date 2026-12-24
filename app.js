@@ -11,6 +11,7 @@ let playingBasePath = ROOT_PATH;
 let tracks = [];
 let viewedTracks = [];
 let downloadItems = [];
+let playingDownloads = [];
 let trackDurations = {};
 let isTracksExpanded = false;
 let isDownloadsExpanded = false;
@@ -639,7 +640,6 @@ function handleTrackComplete() {
 
   loadTrack(getNextIndex(), true);
 }
-
 async function openAlbum(albumIndex, autoplayFirst = false) {
   const albumObj = registeredAlbums[albumIndex];
   if (!albumObj) return;
@@ -654,6 +654,7 @@ async function openAlbum(albumIndex, autoplayFirst = false) {
 
   if (playingAlbumFolder === targetFolder && tracks.length > 0) {
     viewedTracks = tracks;
+    downloadItems = playingDownloads;
     renderSetlist();
     renderDownloads();
     if (autoplayFirst && media.paused) {
@@ -723,6 +724,7 @@ async function openAlbum(albumIndex, autoplayFirst = false) {
       playingAlbumFolder = targetFolder;
       playingBasePath = targetBasePath;
       tracks = viewedTracks;
+      playingDownloads = downloadItems;
       currentIndex = 0;
       renderSetlist();
 
@@ -795,6 +797,7 @@ function handleTrackRowClick(e) {
     playingAlbumFolder = viewedAlbumFolder;
     playingBasePath = getViewedBasePath();
     tracks = viewedTracks;
+    playingDownloads = downloadItems;
     loadTrack(idx, true);
   } else if (idx === currentIndex) {
     togglePlay();
