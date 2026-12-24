@@ -1,0 +1,141 @@
+{
+  "tracks": [
+    {
+      "title": "Splintertone - Everything We Are - I",
+      "file": "Splintertone - Everything We Are - I.wav",
+      "type": "audio",
+      "cover": "Splintertone - Everything We Are - I.jpg"
+    }
+    ,
+    {
+      "title": "Splintertone - Everything We Are - II",
+      "file": "Splintertone - Everything We Are - II.wav",
+      "type": "audio",
+      "cover": "Splintertone - Everything We Are - II.jpg"
+    }
+    ,
+    {
+      "title": "Splintertone - Everything We Are - III",
+      "file": "Splintertone - Everything We Are - III.wav",
+      "type": "audio",
+      "cover": "Splintertone - Everything We Are - III.jpg"
+    }
+    ,
+    {
+      "title": "Splintertone - Everything We Are - IV",
+      "file": "Splintertone - Everything We Are - IV.wav",
+      "type": "audio",
+      "cover": "Splintertone - Everything We Are - IV.jpg"
+    }
+    ,
+    {
+      "title": "Splintertone - Runaway Lights - I",
+      "file": "Splintertone - Runaway Lights - I.wav",
+      "type": "audio",
+      "cover": "Splintertone - Runaway Lights - I.jpg"
+    }
+    ,
+    {
+      "title": "Splintertone - Runaway Lights - II",
+      "file": "Splintertone - Runaway Lights - II.wav",
+      "type": "audio",
+      "cover": "Splintertone - Runaway Lights - II.jpg"
+    }
+    ,
+    {
+      "title": "Splintertone - Runaway Lights - III",
+      "file": "Splintertone - Runaway Lights - III.wav",
+      "type": "audio",
+      "cover": "Splintertone - Runaway Lights - III.jpg"
+    }
+    ,
+    {
+      "title": "Splintertone - Runaway Lights - IV",
+      "file": "Splintertone - Runaway Lights - IV.wav",
+      "type": "audio",
+      "cover": "Splintertone - Runaway Lights - IV.jpg"
+    }
+  ],
+  "rars": [
+    {
+      "title": "Splintertone - Everything We Are - I",
+      "file": "Splintertone - Everything We Are - I.rar"
+    }
+    ,
+    {
+      "title": "Splintertone - Everything We Are - II",
+      "file": "Splintertone - Everything We Are - II.rar"
+    }
+    ,
+    {
+      "title": "Splintertone - Everything We Are - III",
+      "file": "Splintertone - Everything We Are - III.rar"
+    }
+    ,
+    {
+      "title": "Splintertone - Everything We Are - IV",
+      "file": "Splintertone - Everything We Are - IV.rar"
+    }
+    ,
+    {
+      "title": "Splintertone - Runaway Lights - I",
+      "file": "Splintertone - Runaway Lights - I.rar"
+    }
+    ,
+    {
+      "title": "Splintertone - Runaway Lights - II",
+      "file": "Splintertone - Runaway Lights - II.rar"
+    }
+    ,
+    {
+      "title": "Splintertone - Runaway Lights - III",
+      "file": "Splintertone - Runaway Lights - III.rar"
+    }
+    ,
+    {
+      "title": "Splintertone - Runaway Lights - IV",
+      "file": "Splintertone - Runaway Lights - IV.rar"
+    }
+  ],
+  "txts": [
+    {
+      "title": "Splintertone - Everything We Are - I",
+      "file": "Splintertone - Everything We Are - I.txt"
+    }
+    ,
+    {
+      "title": "Splintertone - Everything We Are - II",
+      "file": "Splintertone - Everything We Are - II.txt"
+    }
+    ,
+    {
+      "title": "Splintertone - Everything We Are - III",
+      "file": "Splintertone - Everything We Are - III.txt"
+    }
+    ,
+    {
+      "title": "Splintertone - Everything We Are - IV",
+      "file": "Splintertone - Everything We Are - IV.txt"
+    }
+    ,
+    {
+      "title": "Splintertone - Runaway Lights - I",
+      "file": "Splintertone - Runaway Lights - I.txt"
+    }
+    ,
+    {
+      "title": "Splintertone - Runaway Lights - II",
+      "file": "Splintertone - Runaway Lights - II.txt"
+    }
+    ,
+    {
+      "title": "Splintertone - Runaway Lights - III",
+      "file": "Splintertone - Runaway Lights - III.txt"
+    }
+    ,
+    {
+      "title": "Splintertone - Runaway Lights - IV",
+      "file": "Splintertone - Runaway Lights - IV.txt"
+    }
+  ]
+}

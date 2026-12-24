@@ -299,9 +299,12 @@ function renderRowMedia(track, active, isPlaying) {
 
 function renderSetlist() {
   const displayTracks = viewedTracks.length ? viewedTracks : tracks;
+  const trackListSection = trackListEl.closest(".panel-section");
+
   if (!displayTracks.length) {
     dynamicPinnedContainer.innerHTML = "";
     trackListEl.innerHTML = "";
+    if (trackListSection) trackListSection.classList.add("hidden");
     btnShowMoreTracks.classList.add("hidden");
     return;
   }
@@ -362,6 +365,10 @@ function renderSetlist() {
     dynamicPinnedContainer.innerHTML = "";
   }
 
+  if (trackListSection) {
+    trackListSection.classList.toggle("hidden", regularItems.length === 0);
+  }
+
   const activeRegularPos = isSameAlbumPlaying
     ? regularItems.findIndex((t) => t.index === currentIndex)
     : -1;
@@ -405,6 +412,7 @@ function renderSetlist() {
       : `SHOW MORE (${extraCount})`;
   }
 }
+
 
 function renderDownloads() {
   const totalItems = downloadItems.length;
