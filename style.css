@@ -27,6 +27,7 @@ html, body {
 button,
 a,
 .track-row,
+.album-card,
 .mini-expand-area,
 input[type="range"] {
   -webkit-tap-highlight-color: transparent;
@@ -67,6 +68,13 @@ body {
   margin-bottom: 1.5rem;
 }
 
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
 h1 {
   font-size: 1.45rem;
   font-weight: 700;
@@ -79,6 +87,301 @@ h1 {
   font-size: 0.78rem;
   color: var(--text-muted);
   margin-top: 0.25rem;
+}
+
+.btn-back-albums {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  color: #ffffff;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.btn-back-albums svg {
+  width: 24px;
+  height: 24px;
+  stroke: #ffffff;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.btn-back-albums:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.btn-back-albums:active {
+  transform: scale(0.94);
+}
+
+
+/* YouTube-Style Registered Albums Grid */
+.album-hub-section {
+  background: var(--bg-panel);
+  border: 1px solid var(--metal-border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+  padding: 1.15rem;
+}
+
+.album-card {
+  display: flex;
+  flex-direction: column;
+  background: #080808;
+  border: 1px solid var(--metal-border);
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.album-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 10px 28px rgba(0, 229, 255, 0.12);
+}
+
+.album-thumb-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  overflow: hidden;
+  border-bottom: 1px solid var(--metal-border);
+}
+
+.album-thumb-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s cubic-bezier(0.2, 0, 0, 1), filter 0.25s ease;
+}
+
+.album-card:hover .album-thumb-wrap img {
+  transform: scale(1.05);
+  filter: brightness(0.82);
+}
+
+.album-thumb-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, #181818 0%, #050505 100%);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  color: var(--text-muted);
+}
+
+.album-count-pill {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  background: rgba(3, 3, 3, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(4px);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  padding: 0.2rem 0.48rem;
+  border-radius: 4px;
+}
+
+.album-play-fab {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  color: #030303;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.75);
+  opacity: 0;
+  transform: translateY(6px) scale(0.92);
+  transition: opacity 0.2s ease, transform 0.2s ease, background 0.15s ease;
+}
+
+.album-play-fab svg {
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+  margin-left: 2px;
+}
+
+.album-card:hover .album-play-fab {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.album-play-fab:hover {
+  background: #ffffff;
+  transform: scale(1.06) !important;
+}
+
+.album-card-body {
+  padding: 0.85rem 0.95rem;
+  min-width: 0;
+}
+
+.album-card-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.album-card-sub {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Epic YouTube Music-Style Album Hero Banner */
+.album-hero {
+  position: relative;
+  border-radius: 12px;
+  border: 1px solid var(--metal-highlight);
+  background: var(--bg-panel);
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+
+.album-hero-bg {
+  position: absolute;
+  inset: -20px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(28px) brightness(0.28) saturate(1.2);
+  transform: scale(1.1);
+  pointer-events: none;
+}
+
+.album-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(3, 3, 3, 0.25) 0%, rgba(3, 3, 3, 0.92) 100%);
+  pointer-events: none;
+}
+
+.album-hero-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.25rem;
+}
+
+.album-hero-cover {
+  width: 210px;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #000;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75);
+}
+
+.album-hero-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.album-hero-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.album-hero-tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  color: var(--accent-cyan);
+  margin-bottom: 0.35rem;
+}
+
+.album-hero-meta h2 {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.album-hero-stats {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 0.3rem;
+}
+
+.album-hero-actions {
+  margin-top: 0.85rem;
+}
+
+.btn-play-album {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: #ffffff;
+  color: #030303;
+  border: none;
+  border-radius: 999px;
+  padding: 0.52rem 1.15rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.btn-play-album svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.btn-play-album:hover {
+  background: var(--accent-cyan);
+  transform: scale(1.03);
 }
 
 /* Main Player Deck */
@@ -344,7 +647,6 @@ input[type="range"] {
   color: var(--accent-cyan);
 }
 
-/* Circular White Play/Pause Button */
 .btn-primary {
   width: 58px;
   height: 58px;
@@ -625,13 +927,6 @@ input[type="range"] {
   margin-top: 2px;
 }
 
-.row-duration {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  flex-shrink: 0;
-}
-
 /* Bottom Downloads */
 .download-grid {
   display: grid;
@@ -649,7 +944,6 @@ input[type="range"] {
   color: var(--text-primary);
   transition: background 0.15s ease;
 }
-
 .dl-card:last-child {
   border-bottom: none;
 }
@@ -718,6 +1012,27 @@ input[type="range"] {
     font-size: 1.35rem;
   }
 
+  .album-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.95rem;
+    padding: 0.9rem;
+  }
+
+  .album-play-fab {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .album-hero-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1rem;
+  }
+
+  .album-hero-cover {
+    width: 100%;
+  }
+
   /* Full-Screen Slide-Up Player Sheet */
   .player-deck {
     display: flex;
@@ -744,7 +1059,6 @@ input[type="range"] {
     pointer-events: auto;
   }
 
-  /* Top Bar: Only Minimize Chevron 'v' on Left */
   .mobile-player-topbar {
     display: flex;
     align-items: center;
@@ -847,6 +1161,7 @@ input[type="range"] {
     background: var(--accent-cyan);
     pointer-events: none;
   }
+
   .mini-expand-area {
     display: flex;
     align-items: center;
@@ -873,7 +1188,6 @@ input[type="range"] {
     object-fit: cover;
     display: block;
   }
-
 
   .mini-meta {
     flex: 1;

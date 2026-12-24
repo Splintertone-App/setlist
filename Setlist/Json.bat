@@ -2,70 +2,42 @@
 setlocal enabledelayedexpansion
 cd /d "%~dp0"
 
-:: === SET HOW MANY PINNED GROUPS YOU WANT HERE ===
-set "PINNED_COUNT=3"
+:: Supported Windows 10 image extensions
+set "IMG_EXTS=.jpg .jpeg .png .webp .bmp .gif .tif .tiff .jfif .ico"
 
 set "out=Setlist.json"
 echo {> "%out%"
+echo   "albums": [>> "%out%"
 
-echo   "tracks": [>> "%out%"
 set "first=1"
-for %%F in (*.wav *.mp3 *.ogg *.flac *.m4a *.mp4 *.webm *.mkv *.mov) do (
-    if "!first!"=="0" echo     ,>> "%out%"
-    set "first=0"
+for /D %%D in (*) do (
+    set "ALBUM=%%~nxD"
+    if /I not "!ALBUM!"=="_temp_rar" (
+        if "!first!"=="0" echo     ,>> "%out%"
+        set "first=0"
 
-    set "mtype=audio"
-    for %%E in (.mp4 .webm .mkv .mov) do (
-        if /I "%%~xF"=="%%E" set "mtype=video"
+        :: Find cover inside the album folder matching the album folder name
+        set "ALBUM_COV="
+        for %%I in (%IMG_EXTS%) do (
+            if not defined ALBUM_COV (
+                if exist "!ALBUM!\!ALBUM!%%I" (
+                    set "ALBUM_COV=!ALBUM!/!ALBUM!%%I"
+                )
+            )
+        )
+
+        set "A_NAME=!ALBUM:"=\"!"
+        set "A_COV=!ALBUM_COV:"=\"!"
+
+        echo     {>> "%out%"
+        echo       "name": "!A_NAME!",>> "%out%"
+        echo       "folder": "!A_NAME!",>> "%out%"
+        echo       "cover": "!A_COV!">> "%out%"
+        echo     }>> "%out%"
     )
-
-    set "cov="
-    if exist "%%~nF.jpg" set "cov=%%~nF.jpg"
-    if not defined cov if exist "%%~nF.jpeg" set "cov=%%~nF.jpeg"
-    if not defined cov if exist "%%~nF.png" set "cov=%%~nF.png"
-    if not defined cov if exist "%%~nF.webp" set "cov=%%~nF.webp"
-
-    echo     {>> "%out%"
-    echo       "title": "%%~nF",>> "%out%"
-    echo       "file": "%%~nxF",>> "%out%"
-    echo       "type": "!mtype!",>> "%out%"
-    echo       "cover": "!cov!">> "%out%"
-    echo     }>> "%out%"
 )
-echo   ],>> "%out%"
 
-echo   "rars": [>> "%out%"
-set "first=1"
-for %%R in (*.rar) do (
-    if "!first!"=="0" echo     ,>> "%out%"
-    set "first=0"
-    echo     {>> "%out%"
-    echo       "title": "%%~nR",>> "%out%"
-    echo       "file": "%%~nxR">> "%out%"
-    echo     }>> "%out%"
-)
-echo   ],>> "%out%"
-
-echo   "txts": [>> "%out%"
-set "first=1"
-for %%T in (*.txt) do (
-    if "!first!"=="0" echo     ,>> "%out%"
-    set "first=0"
-    echo     {>> "%out%"
-    echo       "title": "%%~nT",>> "%out%"
-    echo       "file": "%%~nxT">> "%out%"
-    echo     }>> "%out%"
-)
 echo   ]>> "%out%"
-
 echo }>> "%out%"
-
-:: === GENERATE PINNED 1.json .. PINNED N.json ===
-for /L %%I in (1,1,%PINNED_COUNT%) do (
-    if not exist "Pinned %%I.json" (
-        echo []> "Pinned %%I.json"
-        echo Created "Pinned %%I.json"
-    )
-)
-
+echo Done! Registered albums in Setlist\Setlist.json.
 endlocal

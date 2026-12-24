@@ -7,134 +7,177 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="container">
+  <main class="container">
     <header class="header">
-      <h1>SPLINTERTONE</h1>
-      <p class="subtitle">Splintertone</p>
+      <div class="header-row">
+        <div>
+          <h1 id="page-title">SPLINTERTONE</h1>
+          <p class="subtitle hidden" id="page-subtitle">Splintertone</p>
+        </div>
+        <button id="btn-back-albums" class="btn-back-albums hidden" type="button" aria-label="Back to Albums">
+          <svg viewBox="0 0 24 24">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
+      </div>
     </header>
 
-    <!-- Main Player Deck -->
-    <section id="player-deck" class="player-deck">
-      <!-- Mobile-Only Top Bar (Only Minimize Chevron 'v' on Left) -->
-      <div class="mobile-player-topbar">
-        <button id="btn-minimize-player" class="btn-icon btn-minimize" type="button" aria-label="Minimize player" title="Minimize">
-          <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-      </div>
+    <!-- Albums Grid (Loaded First) -->
+    <section id="album-hub-section" class="album-hub-section">
+      <div id="album-grid" class="album-grid" role="list"></div>
+    </section>
 
-      <!-- 16:9 Media Stage (Video or Cover Image) -->
-      <div id="player-media-stage" class="player-media-stage hidden">
-        <video id="media-engine" playsinline preload="metadata"></video>
-        <img id="player-cover" class="hidden" src="" alt="Track cover" />
-        <button id="btn-fullscreen" class="btn-fullscreen hidden" type="button" title="Fullscreen" aria-label="Fullscreen">
-          <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
-        </button>
-      </div>
-
-      <!-- Visualizer Above Title on Mobile; Inline on Desktop -->
-      <div class="track-readout">
-        <div class="readout-top-row">
-          <span id="track-index">[00/00]</span>
-          <canvas id="visualizer" width="140" height="36"></canvas>
+    <!-- Album Setlist & Player (Shown when an album is clicked) -->
+    <div id="album-detail-view" class="hidden">
+      <!-- Main Player Deck -->
+      <section id="player-deck" class="player-deck">
+        <div class="mobile-player-topbar">
+          <button id="btn-minimize-player" class="btn-icon btn-minimize" aria-label="Minimize Player">
+            <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
         </div>
-        <div class="track-meta">
-          <h2 id="current-title">Loading Splintertone...</h2>
-          <div class="artist-volume-row">
-            <p id="current-artist" class="current-artist">Splintertone</p>
-            <div class="volume-wrap">
-              <svg class="vol-icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-              <input type="range" id="volume-bar" min="0" max="1" step="0.01" value="0.85" />
+
+        <div id="player-media-stage" class="player-media-stage hidden">
+          <video id="media-engine" playsinline preload="metadata"></video>
+          <img id="player-cover" class="hidden" src="" alt="Track cover" />
+          <button id="btn-fullscreen" class="btn-fullscreen hidden" aria-label="Fullscreen">
+            <svg viewBox="0 0 24 24">
+              <polyline points="15 3 21 3 21 9"/>
+              <polyline points="9 21 3 21 3 15"/>
+              <line x1="21" y1="3" x2="14" y2="10"/>
+              <line x1="3" y1="21" x2="10" y2="14"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="track-readout">
+          <div class="readout-top-row">
+            <span id="track-index">[00/00]</span>
+            <canvas id="visualizer" width="144" height="26"></canvas>
+          </div>
+          <div class="track-meta">
+            <h2 id="current-title">Loading Splintertone...</h2>
+            <div class="artist-volume-row">
+              <p id="current-artist" class="current-artist">Splintertone</p>
+              <div class="volume-wrap">
+                <svg class="vol-icon" viewBox="0 0 24 24">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                </svg>
+                <input id="volume-bar" type="range" min="0" max="1" step="0.01" value="0.85" aria-label="Volume" />
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Scrubber (Time Readouts Below Bar on Mobile like Reference) -->
-      <div class="scrubber-wrap">
-        <input type="range" id="seek-bar" value="0" min="0" max="100" step="0.1" />
-        <div class="time-row">
-          <span id="time-current">00:00</span>
-          <span id="time-duration">00:00</span>
+        <div class="scrubber-wrap">
+          <input id="seek-bar" type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek" />
+          <div class="time-row">
+            <span id="time-current">00:00</span>
+            <span id="time-duration">00:00</span>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="transport">
+            <button id="btn-shuffle" class="btn-icon" aria-label="Shuffle">
+              <svg viewBox="0 0 24 24">
+                <polyline points="16 3 21 3 21 8"/>
+                <line x1="4" y1="20" x2="21" y2="3"/>
+                <polyline points="21 16 21 21 16 21"/>
+                <line x1="15" y1="15" x2="21" y2="21"/>
+                <line x1="4" y1="4" x2="9" y2="9"/>
+              </svg>
+            </button>
+            <button id="btn-prev" class="btn-icon" aria-label="Previous">
+              <svg viewBox="0 0 24 24">
+                <polygon points="19 20 9 12 19 4 19 20"/>
+                <line x1="5" y1="19" x2="5" y2="5"/>
+              </svg>
+            </button>
+            <button id="btn-play" class="btn-icon btn-primary" aria-label="Play or Pause">
+              <svg id="icon-play" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              <svg id="icon-pause" class="hidden" viewBox="0 0 24 24">
+                <rect x="6" y="4" width="4" height="16"/>
+                <rect x="14" y="4" width="4" height="16"/>
+              </svg>
+            </button>
+            <button id="btn-stop" class="btn-icon" aria-label="Stop">
+              <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12"/></svg>
+            </button>
+            <button id="btn-next" class="btn-icon" aria-label="Next">
+              <svg viewBox="0 0 24 24">
+                <polygon points="5 4 15 12 5 20 5 4"/>
+                <line x1="19" y1="5" x2="19" y2="19"/>
+              </svg>
+            </button>
+            <button id="btn-repeat" class="btn-icon" aria-label="Repeat">
+              <svg viewBox="0 0 24 24">
+                <polyline points="17 1 21 5 17 9"/>
+                <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+                <polyline points="7 23 3 19 7 15"/>
+                <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+              </svg>
+              <span id="repeat-badge" class="badge hidden">1</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pinned Template -->
+      <section id="pinned-section" class="panel-section pinned-section hidden">
+        <div id="pinned-list" class="pinned-grid" role="listbox"></div>
+      </section>
+
+      <!-- Regular Setlist Queue -->
+      <section class="panel-section">
+        <ul id="track-list" class="track-list" role="listbox"></ul>
+        <button id="btn-show-more-tracks" class="show-more-btn hidden" type="button">
+          <span>SHOW MORE</span>
+        </button>
+      </section>
+
+      <!-- Bottom Downloads -->
+      <section id="download-section" class="panel-section">
+        <div class="section-header">
+          <span>DOWNLOAD</span>
+        </div>
+        <div id="download-list" class="download-grid"></div>
+        <button id="btn-show-more-downloads" class="show-more-btn hidden" type="button">
+          <span>SHOW MORE</span>
+        </button>
+      </section>
+    </div>
+
+    <!-- Sticky Bottom Mobile Miniplayer -->
+    <div id="mini-player" class="mini-player hidden">
+      <div id="mini-progress-bar" class="mini-progress-bar"></div>
+      <div id="mini-expand-area" class="mini-expand-area">
+        <div class="mini-thumb-wrap hidden">
+          <img id="mini-cover" src="" alt="" />
+        </div>
+        <div class="mini-meta">
+          <div id="mini-title" class="mini-title">Loading transmissions...</div>
+          <div id="mini-subtitle" class="mini-subtitle">COVENANT ARC</div>
         </div>
       </div>
-
-      <!-- Clean Transport Controls -->
-      <div class="controls">
-        <div class="transport">
-          <button id="btn-shuffle" class="btn-icon" aria-label="Shuffle" title="Shuffle">
-            <svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
-          </button>
-          <button id="btn-prev" class="btn-icon" aria-label="Previous" title="Previous">
-            <svg viewBox="0 0 24 24"><path d="M19 20L9 12l10-8v16zM5 19V5"/></svg>
-          </button>
-          <button id="btn-play" class="btn-icon btn-primary" aria-label="Play or Pause" title="Play / Pause">
-            <svg id="icon-play" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-            <svg id="icon-pause" class="hidden" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-          </button>
-          <button id="btn-stop" class="btn-icon" aria-label="Stop" title="Stop">
-            <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12"/></svg>
-          </button>
-          <button id="btn-next" class="btn-icon" aria-label="Next" title="Next">
-            <svg viewBox="0 0 24 24"><path d="M5 4l10 8-10 8V4zM19 5v14"/></svg>
-          </button>
-          <button id="btn-repeat" class="btn-icon" aria-label="Repeat" title="Repeat">
-            <svg viewBox="0 0 24 24"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
-            <span id="repeat-badge" class="badge hidden">1</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Pinned Section -->
-    <section id="pinned-section" class="panel-section pinned-section hidden">
-      <div id="pinned-list" class="pinned-grid" role="listbox"></div>
-    </section>
-
-    <!-- Setlist Queue -->
-    <section class="panel-section hidden">
-      <ul id="track-list" class="track-list" role="listbox"></ul>
-      <button id="btn-show-more-tracks" class="show-more-btn hidden" type="button">
-        <span>SHOW MORE</span>
-      </button>
-    </section>
-
-    <!-- Bottom Downloads -->
-    <section class="panel-section download-section">
-      <div class="section-header">
-        <span>DOWNLOAD</span>
-      </div>
-      <div id="download-list" class="download-grid"></div>
-      <button id="btn-show-more-downloads" class="show-more-btn hidden" type="button">
-        <span>SHOW MORE</span>
-      </button>
-    </section>
-  </div>
-
-  <!-- Mobile Sticky Bottom Miniplayer Footer -->
-  <div id="mini-player" class="mini-player" role="region" aria-label="Mini player">
-    <div id="mini-progress-bar" class="mini-progress-bar"></div>
-    <div id="mini-expand-area" class="mini-expand-area">
-      <div id="mini-thumb-wrap" class="mini-thumb-wrap">
-        <img id="mini-cover" class="hidden" src="" alt="" />
-        <span id="mini-fallback-icon" class="mini-fallback-icon">
-          <svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-        </span>
-      </div>
-      <div class="mini-meta">
-        <div id="mini-title" class="mini-title">Loading transmissions...</div>
-        <div id="mini-subtitle" class="mini-subtitle">COVENANT ARC</div>
+      <div class="mini-actions">
+        <button id="mini-btn-play" class="mini-action-btn" aria-label="Play or Pause">
+          <svg id="mini-icon-play" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <svg id="mini-icon-pause" class="hidden" viewBox="0 0 24 24">
+            <rect x="6" y="4" width="4" height="16"/>
+            <rect x="14" y="4" width="4" height="16"/>
+          </svg>
+        </button>
+        <button id="mini-btn-next" class="mini-action-btn" aria-label="Next">
+          <svg viewBox="0 0 24 24">
+            <polygon points="5 4 15 12 5 20 5 4"/>
+            <line x1="19" y1="5" x2="19" y2="19"/>
+          </svg>
+        </button>
       </div>
     </div>
-    <div class="mini-actions">
-      <button id="mini-btn-play" class="mini-action-btn" type="button" aria-label="Play or Pause">
-        <svg id="mini-icon-play" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-        <svg id="mini-icon-pause" class="hidden" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-      </button>
-      <button id="mini-btn-next" class="mini-action-btn" type="button" aria-label="Next">
-        <svg viewBox="0 0 24 24"><path d="M5 4l10 8-10 8V4zM19 5v14"/></svg>
-      </button>
-    </div>
-  </div>
+  </main>
 
   <script src="app.js"></script>
 </body>

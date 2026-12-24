@@ -1,14 +1,26 @@
-const BASE_PATH = "Setlist/";
-const JSON_URL = BASE_PATH + "Setlist.json";
-const PINNED_PREFIX = BASE_PATH + "Pinned ";
+const ROOT_PATH = "Setlist/";
+const ROOT_JSON_URL = ROOT_PATH + "Setlist.json";
 const INITIAL_VISIBLE_LIMIT = 10;
 const VIDEO_EXTS = [".mp4", ".webm", ".mkv", ".mov"];
 
+let registeredAlbums = [];
+let viewedAlbumFolder = "";
+let playingAlbumFolder = "";
+let playingBasePath = ROOT_PATH;
+
 let tracks = [];
+let viewedTracks = [];
 let downloadItems = [];
 let trackDurations = {};
 let isTracksExpanded = false;
 let isDownloadsExpanded = false;
+
+const pageTitleEl = document.getElementById("page-title");
+const pageSubtitleEl = document.getElementById("page-subtitle");
+const btnBackAlbums = document.getElementById("btn-back-albums");
+const albumHubSection = document.getElementById("album-hub-section");
+const albumGridEl = document.getElementById("album-grid");
+const albumDetailView = document.getElementById("album-detail-view");
 
 const playerDeck = document.getElementById("player-deck");
 const btnMinimizePlayer = document.getElementById("btn-minimize-player");
@@ -30,11 +42,10 @@ const playerCoverImg = document.getElementById("player-cover");
 const btnFullscreen = document.getElementById("btn-fullscreen");
 
 const pinnedSectionEl = document.getElementById("pinned-section");
-const pinnedListEl = document.getElementById("pinned-list");
 const dynamicPinnedContainer = document.createElement("div");
 if (pinnedSectionEl && pinnedSectionEl.parentNode) {
   pinnedSectionEl.parentNode.insertBefore(dynamicPinnedContainer, pinnedSectionEl);
-  pinnedSectionEl.classList.add("hidden"); // Hide the single static template
+  pinnedSectionEl.classList.add("hidden");
 }
 const trackListEl = document.getElementById("track-list");
 const btnShowMoreTracks = document.getElementById("btn-show-more-tracks");
@@ -72,15 +83,51 @@ let audioCtx, analyser, source, dataArray;
 const SVG_PLAY = `<svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
 const SVG_PAUSE = `<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`;
 
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function encodeRelative(base, filepath) {
+  if (!filepath) return "";
+  const normalized = String(filepath).replace(/\\/g, "/");
+  const encodedSegments = normalized
+    .split("/")
+    .map((segment) => encodeURIComponent(segment))
+    .join("/");
+  return base + encodedSegments;
+}
+
 function encodePath(filename) {
-  return BASE_PATH + encodeURIComponent(filename);
+  return encodeRelative(playingBasePath, filename);
+}
+
+function getViewedBasePath() {
+  return viewedAlbumFolder
+    ? `${ROOT_PATH}${encodeURIComponent(viewedAlbumFolder)}/`
+    : ROOT_PATH;
+}
+
+function encodeViewedPath(filename) {
+  return encodeRelative(getViewedBasePath(), filename);
+}
+
+function encodeRootPath(filepath) {
+  return encodeRelative(ROOT_PATH, filepath);
 }
 
 function getMediaFile(track) {
   return track.file || track.audio || "";
 }
 
-function parseTrackMeta(rawTitle) {
+function getDurationKey(folder, track) {
+  return `${folder}::${getMediaFile(track)}`;
+}
+
+function parseTrackMeta(rawTitle, fallbackAlbum = "") {
   const str = String(rawTitle || "").trim();
   const sepIdx = str.indexOf(" - ");
   if (sepIdx !== -1) {
@@ -90,7 +137,7 @@ function parseTrackMeta(rawTitle) {
     };
   }
   return {
-    artist: "COVENANT ARC",
+    artist: fallbackAlbum || viewedAlbumFolder || playingAlbumFolder || "Splintertone",
     songTitle: str
   };
 }
@@ -117,6 +164,66 @@ function setMobilePlayerExpanded(expand) {
     playerDeck.classList.remove("expanded");
     document.body.classList.remove("player-expanded");
   }
+}
+
+function showAlbumHub() {
+  albumHubSection.classList.remove("hidden");
+  albumDetailView.classList.add("hidden");
+  btnBackAlbums.classList.add("hidden");
+  document.title = "Splintertone";
+  if (pageTitleEl) pageTitleEl.textContent = "SPLINTERTONE";
+  if (pageSubtitleEl) {
+    pageSubtitleEl.textContent = "";
+    pageSubtitleEl.classList.add("hidden");
+  }
+}
+
+function showAlbumDetail(albumObj) {
+  albumHubSection.classList.add("hidden");
+  albumDetailView.classList.remove("hidden");
+  btnBackAlbums.classList.remove("hidden");
+
+  const albumName = albumObj.name || albumObj.folder || "";
+  document.title = albumName ? `Splintertone - ${albumName}` : "Splintertone";
+  if (pageTitleEl) pageTitleEl.textContent = "SPLINTERTONE";
+  if (pageSubtitleEl) {
+    pageSubtitleEl.textContent = albumName;
+    pageSubtitleEl.classList.toggle("hidden", !albumName);
+  }
+}
+
+function renderAlbumGrid() {
+  if (registeredAlbums.length === 0) {
+    albumGridEl.innerHTML = `<div class="dl-card"><div class="dl-meta"><div class="dl-name">Run Setlist/Json.bat to register album folders</div></div></div>`;
+    return;
+  }
+
+  albumGridEl.innerHTML = registeredAlbums
+    .map((album, idx) => {
+      const name = album.name || album.folder || `Album ${idx + 1}`;
+      const num = String(idx + 1).padStart(2, "0");
+      const hasCover = album.cover && album.cover.trim() !== "";
+      const coverHtml = hasCover
+        ? `<img src="${encodeRootPath(album.cover)}" alt="${escapeHtml(name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');" />
+           <div class="album-thumb-fallback hidden">${escapeHtml(name)}</div>`
+        : `<div class="album-thumb-fallback">${escapeHtml(name)}</div>`;
+
+      return `
+        <article class="album-card" role="listitem" data-album-index="${idx}">
+          <div class="album-thumb-wrap">
+            ${coverHtml}
+            <span class="album-count-pill">[${num}]</span>
+            <button class="album-play-fab" type="button" data-play-album="${idx}" aria-label="Play ${escapeHtml(name)}">
+              ${SVG_PLAY}
+            </button>
+          </div>
+          <div class="album-card-body">
+            <div class="album-card-title">${escapeHtml(name)}</div>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
 }
 
 function updateSeekFill(customPlayedPct = null) {
@@ -170,10 +277,11 @@ function updatePlayIcons(isPlaying) {
 
 function renderRowMedia(track, active, isPlaying) {
   const btnIcon = active && isPlaying ? SVG_PAUSE : SVG_PLAY;
+  const safeTitle = escapeHtml(track.title);
   if (track.cover && track.cover.trim() !== "") {
     return `
       <div class="row-thumb">
-        <img src="${encodePath(track.cover)}" alt="${track.title}" loading="lazy" />
+        <img src="${encodeViewedPath(track.cover)}" alt="${safeTitle}" loading="lazy" />
         <div class="row-thumb-overlay">${btnIcon}</div>
       </div>
     `;
@@ -186,22 +294,29 @@ function renderRowMedia(track, active, isPlaying) {
       </div>
     `;
   }
-  return `<button class="row-play-btn" aria-label="Play ${track.title}">${btnIcon}</button>`;
+  return `<button class="row-play-btn" aria-label="Play ${safeTitle}">${btnIcon}</button>`;
 }
 
 function renderSetlist() {
-  if (!tracks.length) return;
-  const isPlaying = !media.paused;
+  const displayTracks = viewedTracks.length ? viewedTracks : tracks;
+  if (!displayTracks.length) {
+    dynamicPinnedContainer.innerHTML = "";
+    trackListEl.innerHTML = "";
+    btnShowMoreTracks.classList.add("hidden");
+    return;
+  }
 
-  const pinnedItems = tracks
+  const isPlaying = !media.paused;
+  const isSameAlbumPlaying = viewedAlbumFolder === playingAlbumFolder;
+
+  const pinnedItems = displayTracks
     .map((t, i) => ({ ...t, index: i }))
     .filter((t) => t.isPinned);
 
-  const regularItems = tracks
+  const regularItems = displayTracks
     .map((t, i) => ({ ...t, index: i }))
     .filter((t) => !t.isPinned);
 
-  // Group pinned tracks by their pinGroup number (1, 2, 3...)
   const groupedPins = {};
   pinnedItems.forEach((t) => {
     if (!groupedPins[t.pinGroup]) groupedPins[t.pinGroup] = [];
@@ -216,17 +331,17 @@ function renderSetlist() {
         const itemsHtml = groupedPins[groupNum]
           .map((t, idx) => {
             const num = String(idx + 1).padStart(2, "0");
-            const active = t.index === currentIndex;
-            const dur = trackDurations[getMediaFile(t)] || "";
-            const meta = parseTrackMeta(t.title);
+            const active = isSameAlbumPlaying && t.index === currentIndex;
+            const dur = trackDurations[getDurationKey(viewedAlbumFolder, t)] || "";
+            const meta = parseTrackMeta(t.title, viewedAlbumFolder);
             return `
               <div class="pinned-card track-row ${active ? "active" : ""}" role="option" aria-selected="${active}" data-index="${t.index}">
                 ${renderRowMedia(t, active, isPlaying)}
                 <div class="track-info">
                   <span class="num">${num}</span>
                   <div class="name-group">
-                    <div class="t-title">${meta.songTitle}</div>
-                    <div class="t-sub">${meta.artist}${dur ? ` • ${dur}` : ""}</div>
+                    <div class="t-title">${escapeHtml(meta.songTitle)}</div>
+                    <div class="t-sub">${escapeHtml(meta.artist)}${dur ? ` • ${dur}` : ""}</div>
                   </div>
                 </div>
               </div>
@@ -247,7 +362,9 @@ function renderSetlist() {
     dynamicPinnedContainer.innerHTML = "";
   }
 
-  const activeRegularPos = regularItems.findIndex((t) => t.index === currentIndex);
+  const activeRegularPos = isSameAlbumPlaying
+    ? regularItems.findIndex((t) => t.index === currentIndex)
+    : -1;
   if (activeRegularPos >= INITIAL_VISIBLE_LIMIT) {
     isTracksExpanded = true;
   }
@@ -259,17 +376,17 @@ function renderSetlist() {
   trackListEl.innerHTML = visibleRegular
     .map((t, idx) => {
       const num = String(idx + 1).padStart(2, "0");
-      const active = t.index === currentIndex;
-      const dur = trackDurations[getMediaFile(t)] || "";
-      const meta = parseTrackMeta(t.title);
+      const active = isSameAlbumPlaying && t.index === currentIndex;
+      const dur = trackDurations[getDurationKey(viewedAlbumFolder, t)] || "";
+      const meta = parseTrackMeta(t.title, viewedAlbumFolder);
       return `
         <li class="track-item track-row ${active ? "active" : ""}" role="option" aria-selected="${active}" data-index="${t.index}">
           ${renderRowMedia(t, active, isPlaying)}
           <div class="track-info">
             <span class="num">${num}</span>
             <div class="name-group">
-              <div class="t-title">${meta.songTitle}</div>
-              <div class="t-sub">${meta.artist}${dur ? ` • ${dur}` : ""}</div>
+              <div class="t-title">${escapeHtml(meta.songTitle)}</div>
+              <div class="t-sub">${escapeHtml(meta.artist)}${dur ? ` • ${dur}` : ""}</div>
             </div>
           </div>
         </li>
@@ -289,7 +406,6 @@ function renderSetlist() {
   }
 }
 
-
 function renderDownloads() {
   const totalItems = downloadItems.length;
   if (totalItems === 0) {
@@ -306,9 +422,9 @@ function renderDownloads() {
     .map((item, idx) => {
       const num = String(idx + 1).padStart(2, "0");
       return `
-        <a class="dl-card" href="${encodePath(item.file)}" download="${item.file}" title="Download ${item.file}">
+        <a class="dl-card" href="${encodeViewedPath(item.file)}" download="${escapeHtml(item.file)}" title="Download ${escapeHtml(item.file)}">
           <div class="dl-meta">
-            <div class="dl-name">[${num}] ${item.title}</div>
+            <div class="dl-name">[${num}] ${escapeHtml(item.title)}</div>
           </div>
         </a>
       `;
@@ -377,7 +493,7 @@ function loadTrack(index, autoplay = false) {
   currentIndex = index;
   const track = tracks[currentIndex];
   const file = getMediaFile(track);
-  const meta = parseTrackMeta(track.title);
+  const meta = parseTrackMeta(track.title, playingAlbumFolder);
 
   currentTitle.textContent = meta.songTitle;
   currentArtist.textContent = meta.artist;
@@ -386,10 +502,12 @@ function loadTrack(index, autoplay = false) {
   trackIndexEl.textContent = `[${String(currentIndex + 1).padStart(2, "0")}/${String(tracks.length).padStart(2, "0")}]`;
   updateMainStage(track);
 
+  if (miniPlayer) miniPlayer.classList.remove("hidden");
+
   seekBar.value = 0;
   updateSeekFill(0);
   timeCurrent.textContent = "00:00";
-  timeDuration.textContent = trackDurations[file] || "00:00";
+  timeDuration.textContent = trackDurations[getDurationKey(playingAlbumFolder, track)] || "00:00";
 
   media.pause();
   media.src = encodePath(file);
@@ -514,16 +632,47 @@ function handleTrackComplete() {
   loadTrack(getNextIndex(), true);
 }
 
-async function initSetlist() {
+async function openAlbum(albumIndex, autoplayFirst = false) {
+  const albumObj = registeredAlbums[albumIndex];
+  if (!albumObj) return;
+
+  const targetFolder = albumObj.folder || albumObj.name || "";
+  const targetBasePath = targetFolder
+    ? `${ROOT_PATH}${encodeURIComponent(targetFolder)}/`
+    : ROOT_PATH;
+
+  viewedAlbumFolder = targetFolder;
+  showAlbumDetail(albumObj);
+
+  if (playingAlbumFolder === targetFolder && tracks.length > 0) {
+    viewedTracks = tracks;
+    renderSetlist();
+    renderDownloads();
+    if (autoplayFirst && media.paused) {
+      playMedia();
+    }
+    return;
+  }
+
+  viewedTracks = [];
+  downloadItems = [];
+  isTracksExpanded = false;
+  isDownloadsExpanded = false;
+
+  const hasLoadedAudio = Boolean(media.getAttribute("src"));
+  if (!hasLoadedAudio) {
+    currentTitle.textContent = `Loading ${albumObj.name || targetFolder}...`;
+  }
+
   try {
-    const res = await fetch(`${JSON_URL}?t=${Date.now()}`);
+    const albumJsonUrl = `${targetBasePath}Setlist.json?t=${Date.now()}`;
+    const res = await fetch(albumJsonUrl);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
 
     const rawTracks = Array.isArray(data) ? data : (Array.isArray(data.tracks) ? data.tracks : []);
     const rars = Array.isArray(data.rars) ? data.rars : [];
     const txts = Array.isArray(data.txts) ? data.txts : [];
-
     downloadItems = [...rars, ...txts];
 
     const pinnedGroup = [];
@@ -532,7 +681,7 @@ async function initSetlist() {
 
     while (true) {
       try {
-        const pinUrl = `${BASE_PATH}${encodeURIComponent(`Pinned ${pinIdx}.json`)}?t=${Date.now()}`;
+        const pinUrl = `${targetBasePath}${encodeURIComponent(`Pinned ${pinIdx}.json`)}?t=${Date.now()}`;
         const pinRes = await fetch(pinUrl);
         if (!pinRes.ok) break;
 
@@ -559,44 +708,110 @@ async function initSetlist() {
       .filter((t) => !allPinnedTitles.has(t.title.trim().toLowerCase()))
       .map((t) => ({ ...t, isPinned: false }));
 
-    tracks = [...pinnedGroup, ...regularGroup];
-
+    viewedTracks = [...pinnedGroup, ...regularGroup];
     renderDownloads();
 
-    if (tracks.length > 0) {
+    if (!hasLoadedAudio || media.paused || autoplayFirst) {
+      playingAlbumFolder = targetFolder;
+      playingBasePath = targetBasePath;
+      tracks = viewedTracks;
+      currentIndex = 0;
       renderSetlist();
-      loadTrack(0, false);
+
+      if (tracks.length > 0) {
+        loadTrack(0, autoplayFirst);
+      } else {
+        currentTitle.textContent = `No media files in ${targetFolder}/Setlist.json`;
+        miniTitle.textContent = "No media files found";
+      }
     } else {
-      currentTitle.textContent = "No media files found in Setlist.json";
-      miniTitle.textContent = "No media files found";
+      renderSetlist();
     }
   } catch (err) {
-    currentTitle.textContent = "Run Setlist/Json.bat to generate Setlist.json";
-    miniTitle.textContent = "Run Setlist/Json.bat";
+    if (!hasLoadedAudio) {
+      currentTitle.textContent = `Run ${targetFolder}/Json.bat to generate Setlist.json`;
+      miniTitle.textContent = "Missing album Setlist.json";
+    }
+    console.error(`Failed to load ${targetBasePath}Setlist.json:`, err);
+  }
+}
+
+async function initRootAlbums() {
+  try {
+    const res = await fetch(`${ROOT_JSON_URL}?t=${Date.now()}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+
+    if (Array.isArray(data.albums)) {
+      registeredAlbums = data.albums;
+    } else if (Array.isArray(data)) {
+      registeredAlbums = data;
+    } else {
+      registeredAlbums = [];
+    }
+
+    renderAlbumGrid();
+    showAlbumHub();
+  } catch (err) {
+    albumGridEl.innerHTML = `<div class="dl-card"><div class="dl-meta"><div class="dl-name">Run Setlist/Json.bat to register albums</div></div></div>`;
+    showAlbumHub();
     console.error("Failed to load Setlist/Setlist.json:", err);
   }
 }
+
+albumGridEl.addEventListener("click", (e) => {
+  const playFab = e.target.closest("[data-play-album]");
+  if (playFab) {
+    e.stopPropagation();
+    const albumIdx = Number(playFab.dataset.playAlbum);
+    openAlbum(albumIdx, true);
+    return;
+  }
+
+  const card = e.target.closest(".album-card");
+  if (!card) return;
+  const albumIdx = Number(card.dataset.albumIndex);
+  openAlbum(albumIdx, false);
+});
+
+btnBackAlbums.addEventListener("click", () => {
+  showAlbumHub();
+});
 
 function handleTrackRowClick(e) {
   const item = e.target.closest(".track-row");
   if (!item) return;
   const idx = Number(item.dataset.index);
-  if (idx === currentIndex) {
+
+  if (viewedAlbumFolder !== playingAlbumFolder) {
+    playingAlbumFolder = viewedAlbumFolder;
+    playingBasePath = getViewedBasePath();
+    tracks = viewedTracks;
+    loadTrack(idx, true);
+  } else if (idx === currentIndex) {
     togglePlay();
   } else {
     loadTrack(idx, true);
   }
+
   if (window.innerWidth <= 900) {
     setMobilePlayerExpanded(true);
   }
 }
 
-// Mobile Expand / Minimize Events
 btnMinimizePlayer.addEventListener("click", () => {
   setMobilePlayerExpanded(false);
 });
 
 miniExpandArea.addEventListener("click", () => {
+  if (playingAlbumFolder && viewedAlbumFolder !== playingAlbumFolder) {
+    const playingIdx = registeredAlbums.findIndex(
+      (a) => (a.folder || a.name) === playingAlbumFolder
+    );
+    if (playingIdx !== -1) {
+      openAlbum(playingIdx, false);
+    }
+  }
   setMobilePlayerExpanded(true);
 });
 
@@ -611,7 +826,6 @@ miniBtnNext.addEventListener("click", (e) => {
   loadTrack(getNextIndex(), true);
 });
 
-// Click video directly to play/pause; button or double-click for fullscreen
 media.addEventListener("click", togglePlay);
 media.addEventListener("dblclick", () => {
   if (media.requestFullscreen) media.requestFullscreen();
@@ -621,7 +835,6 @@ btnFullscreen.addEventListener("click", () => {
   else if (media.webkitEnterFullscreen) media.webkitEnterFullscreen();
 });
 
-// Transport Events
 btnPlay.addEventListener("click", togglePlay);
 btnStop.addEventListener("click", stopMedia);
 
@@ -652,11 +865,9 @@ btnRepeat.addEventListener("click", () => {
   repeatBadge.classList.toggle("hidden", repeatMode !== 2);
 });
 
-// Queue & Pinned Clicks
 dynamicPinnedContainer.addEventListener("click", handleTrackRowClick);
 trackListEl.addEventListener("click", handleTrackRowClick);
 
-// Show More / Show Less Toggles
 btnShowMoreTracks.addEventListener("click", () => {
   isTracksExpanded = !isTracksExpanded;
   renderSetlist();
@@ -667,14 +878,13 @@ btnShowMoreDownloads.addEventListener("click", () => {
   renderDownloads();
 });
 
-// Media Engine & Buffer Progress Events
 media.addEventListener("loadedmetadata", () => {
   const formatted = formatTime(media.duration);
   timeDuration.textContent = formatted;
   updateSeekFill();
   const track = tracks[currentIndex];
   if (track) {
-    trackDurations[getMediaFile(track)] = formatted;
+    trackDurations[getDurationKey(playingAlbumFolder, track)] = formatted;
     renderSetlist();
   }
 });
@@ -706,7 +916,6 @@ media.addEventListener("error", () => {
   miniTitle.textContent = currentTitle.textContent;
 });
 
-// Unified Slider Scrubbing
 seekBar.addEventListener("pointerdown", () => {
   isSeeking = true;
 });
@@ -743,10 +952,9 @@ volumeBar.addEventListener("input", () => {
   updateVolumeFill();
 });
 
-// Init
 document.addEventListener("DOMContentLoaded", () => {
   media.volume = volumeBar.value;
   updateVolumeFill();
   updateSeekFill(0);
-  initSetlist();
+  initRootAlbums();
 });
