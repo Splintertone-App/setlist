@@ -1,6 +1,20 @@
 {
   "tracks": [
     {
+      "title": "Splintertone - Cardboard Boxes & City Lights - I",
+      "file": "Splintertone - Cardboard Boxes & City Lights - I.wav",
+      "type": "audio",
+      "cover": "Splintertone - Cardboard Boxes & City Lights - I.jpg"
+    }
+    ,
+    {
+      "title": "Splintertone - Cardboard Boxes & City Lights - II",
+      "file": "Splintertone - Cardboard Boxes & City Lights - II.wav",
+      "type": "audio",
+      "cover": "Splintertone - Cardboard Boxes & City Lights - II.jpg"
+    }
+    ,
+    {
       "title": "Splintertone - Everything We Are - I",
       "file": "Splintertone - Everything We Are - I.wav",
       "type": "audio",
@@ -58,6 +72,16 @@
   ],
   "rars": [
     {
+      "title": "Splintertone - Cardboard Boxes & City Lights - I",
+      "file": "Splintertone - Cardboard Boxes & City Lights - I.rar"
+    }
+    ,
+    {
+      "title": "Splintertone - Cardboard Boxes & City Lights - II",
+      "file": "Splintertone - Cardboard Boxes & City Lights - II.rar"
+    }
+    ,
+    {
       "title": "Splintertone - Everything We Are - I",
       "file": "Splintertone - Everything We Are - I.rar"
     }
@@ -98,6 +122,16 @@
     }
   ],
   "txts": [
+    {
+      "title": "Splintertone - Cardboard Boxes & City Lights - I",
+      "file": "Splintertone - Cardboard Boxes & City Lights - I.txt"
+    }
+    ,
+    {
+      "title": "Splintertone - Cardboard Boxes & City Lights - II",
+      "file": "Splintertone - Cardboard Boxes & City Lights - II.txt"
+    }
+    ,
     {
       "title": "Splintertone - Everything We Are - I",
       "file": "Splintertone - Everything We Are - I.txt"
