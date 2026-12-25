@@ -69,6 +69,34 @@
       "type": "audio",
       "cover": "Splintertone - Runaway Lights - IV.jpg"
     }
+    ,
+    {
+      "title": "Splintertone - Unspoken - I",
+      "file": "Splintertone - Unspoken - I.wav",
+      "type": "audio",
+      "cover": "Splintertone - Unspoken - I.jpg"
+    }
+    ,
+    {
+      "title": "Splintertone - Unspoken - II",
+      "file": "Splintertone - Unspoken - II.wav",
+      "type": "audio",
+      "cover": "Splintertone - Unspoken - II.jpg"
+    }
+    ,
+    {
+      "title": "Splintertone - Unspoken - III",
+      "file": "Splintertone - Unspoken - III.wav",
+      "type": "audio",
+      "cover": "Splintertone - Unspoken - III.jpg"
+    }
+    ,
+    {
+      "title": "Splintertone - Unspoken - IV",
+      "file": "Splintertone - Unspoken - IV.wav",
+      "type": "audio",
+      "cover": "Splintertone - Unspoken - IV.jpg"
+    }
   ],
   "rars": [
     {
@@ -120,6 +148,26 @@
       "title": "Splintertone - Runaway Lights - IV",
       "file": "Splintertone - Runaway Lights - IV.rar"
     }
+    ,
+    {
+      "title": "Splintertone - Unspoken - I",
+      "file": "Splintertone - Unspoken - I.rar"
+    }
+    ,
+    {
+      "title": "Splintertone - Unspoken - II",
+      "file": "Splintertone - Unspoken - II.rar"
+    }
+    ,
+    {
+      "title": "Splintertone - Unspoken - III",
+      "file": "Splintertone - Unspoken - III.rar"
+    }
+    ,
+    {
+      "title": "Splintertone - Unspoken - IV",
+      "file": "Splintertone - Unspoken - IV.rar"
+    }
   ],
   "txts": [
     {
@@ -170,6 +218,26 @@
     {
       "title": "Splintertone - Runaway Lights - IV",
       "file": "Splintertone - Runaway Lights - IV.txt"
+    }
+    ,
+    {
+      "title": "Splintertone - Unspoken - I",
+      "file": "Splintertone - Unspoken - I.txt"
+    }
+    ,
+    {
+      "title": "Splintertone - Unspoken - II",
+      "file": "Splintertone - Unspoken - II.txt"
+    }
+    ,
+    {
+      "title": "Splintertone - Unspoken - III",
+      "file": "Splintertone - Unspoken - III.txt"
+    }
+    ,
+    {
+      "title": "Splintertone - Unspoken - IV",
+      "file": "Splintertone - Unspoken - IV.txt"
     }
   ]
 }
