@@ -4,8 +4,8 @@ cd /d "%~dp0"
 
 set "PINNED_COUNT=3"
 
-set "AUDIO_EXTS=*.wav *.mp3 *.ogg *.flac *.m4a *.aac *.wma *.alac *.aiff"
-set "VIDEO_EXTS=*.mp4 *.webm *.mkv *.mov *.avi *.wmv *.m4v *.3gp *.mpeg *.mpg"
+set "AUDIO_EXTS=*.wav *.mp3 *.flac *.m4a"
+set "VIDEO_EXTS=*.mp4 *.webm *.mkv *.mov"
 
 set "out=Setlist.json"
 echo {> "%out%"
@@ -17,7 +17,7 @@ for %%F in (%AUDIO_EXTS% %VIDEO_EXTS%) do (
     set "first=0"
 
     set "mtype=audio"
-    for %%E in (.mp4 .webm .mkv .mov .avi .wmv .m4v .3gp .mpeg .mpg) do (
+    for %%E in (.mp4 .webm .mkv .mov) do (
         if /I "%%~xF"=="%%E" set "mtype=video"
     )
 

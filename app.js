@@ -1,7 +1,7 @@
 const ROOT_PATH = "Setlist/";
 const ROOT_JSON_URL = ROOT_PATH + "Setlist.json";
 const INITIAL_VISIBLE_LIMIT = 10;
-const VIDEO_EXTS = [".mp4", ".webm", ".mkv", ".mov", ".avi", ".wmv", ".m4v", ".3gp", ".mpeg", ".mpg"];
+const VIDEO_EXTS = [".mp4", ".webm", ".mkv", ".mov"];
 
 let registeredAlbums = [];
 let viewedAlbumFolder = "";
