@@ -43,6 +43,20 @@
     }
     ,
     {
+      "title": "Splintertone - Four Hours Until Dawn - I",
+      "file": "Splintertone - Four Hours Until Dawn - I.wav",
+      "type": "audio",
+      "cover": "Splintertone - Four Hours Until Dawn - I.jpg"
+    }
+    ,
+    {
+      "title": "Splintertone - Four Hours Until Dawn - II",
+      "file": "Splintertone - Four Hours Until Dawn - II.wav",
+      "type": "audio",
+      "cover": "Splintertone - Four Hours Until Dawn - II.jpg"
+    }
+    ,
+    {
       "title": "Splintertone - Runaway Lights - I",
       "file": "Splintertone - Runaway Lights - I.wav",
       "type": "audio",
@@ -130,6 +144,16 @@
     }
     ,
     {
+      "title": "Splintertone - Four Hours Until Dawn - I",
+      "file": "Splintertone - Four Hours Until Dawn - I.rar"
+    }
+    ,
+    {
+      "title": "Splintertone - Four Hours Until Dawn - II",
+      "file": "Splintertone - Four Hours Until Dawn - II.rar"
+    }
+    ,
+    {
       "title": "Splintertone - Runaway Lights - I",
       "file": "Splintertone - Runaway Lights - I.rar"
     }
@@ -198,6 +222,16 @@
     {
       "title": "Splintertone - Everything We Are - IV",
       "file": "Splintertone - Everything We Are - IV.txt"
+    }
+    ,
+    {
+      "title": "Splintertone - Four Hours Until Dawn - I",
+      "file": "Splintertone - Four Hours Until Dawn - I.txt"
+    }
+    ,
+    {
+      "title": "Splintertone - Four Hours Until Dawn - II",
+      "file": "Splintertone - Four Hours Until Dawn - II.txt"
     }
     ,
     {
