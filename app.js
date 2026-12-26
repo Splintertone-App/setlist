@@ -1,7 +1,7 @@
 const ROOT_PATH = "Setlist/";
 const ROOT_JSON_URL = ROOT_PATH + "Setlist.json";
 const INITIAL_VISIBLE_LIMIT = 10;
-const VIDEO_EXTS = [".mp4", ".webm", ".mkv", ".mov"];
+const VIDEO_EXTS = [".mp4", ".webm", ".mkv", ".mov", ".avi", ".wmv", ".m4v", ".3gp", ".mpeg", ".mpg"];
 
 let registeredAlbums = [];
 let viewedAlbumFolder = "";
@@ -72,7 +72,7 @@ const currentArtist = document.getElementById("current-artist");
 const trackIndexEl = document.getElementById("track-index");
 
 const canvas = document.getElementById("visualizer");
-const ctx = canvas.getContext("2d");
+const ctx = canvas ? canvas.getContext("2d") : null;
 
 let currentIndex = 0;
 let isShuffle = false;
@@ -122,6 +122,11 @@ function encodeRootPath(filepath) {
 
 function getMediaFile(track) {
   return track.file || track.audio || "";
+}
+
+function getFileExtBadge(filename) {
+  const parts = String(filename || "").split(".");
+  return parts.length > 1 ? parts.pop().toUpperCase() : "FILE";
 }
 
 function getDurationKey(folder, track) {
@@ -290,7 +295,7 @@ function renderRowMedia(track, active, isPlaying) {
   if (isVideoTrack(track)) {
     return `
       <div class="row-thumb is-video-placeholder">
-        <span>MP4</span>
+        <span>${getFileExtBadge(getMediaFile(track))}</span>
         <div class="row-thumb-overlay">${btnIcon}</div>
       </div>
     `;
@@ -414,7 +419,6 @@ function renderSetlist() {
   }
 }
 
-
 function renderDownloads() {
   const totalItems = downloadItems.length;
   if (totalItems === 0) {
@@ -430,10 +434,11 @@ function renderDownloads() {
   downloadListEl.innerHTML = visibleItems
     .map((item, idx) => {
       const num = String(idx + 1).padStart(2, "0");
+      const extBadge = getFileExtBadge(item.file);
       return `
         <a class="dl-card" href="${encodeViewedPath(item.file)}" download="${escapeHtml(item.file)}" title="Download ${escapeHtml(item.file)}">
           <div class="dl-meta">
-            <div class="dl-name">[${num}] ${escapeHtml(item.title)}</div>
+            <div class="dl-name">[${num}] [${extBadge}] ${escapeHtml(item.title)}</div>
           </div>
         </a>
       `;
@@ -531,7 +536,7 @@ function loadTrack(index, autoplay = false) {
 }
 
 function initVisualizer() {
-  if (audioCtx) return;
+  if (audioCtx || !ctx) return;
   try {
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     analyser = audioCtx.createAnalyser();
@@ -547,6 +552,7 @@ function initVisualizer() {
 }
 
 function drawVisualizer() {
+  if (!ctx) return;
   requestAnimationFrame(drawVisualizer);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -640,6 +646,7 @@ function handleTrackComplete() {
 
   loadTrack(getNextIndex(), true);
 }
+
 async function openAlbum(albumIndex, autoplayFirst = false) {
   const albumObj = registeredAlbums[albumIndex];
   if (!albumObj) return;
@@ -680,9 +687,14 @@ async function openAlbum(albumIndex, autoplayFirst = false) {
     const data = await res.json();
 
     const rawTracks = Array.isArray(data) ? data : (Array.isArray(data.tracks) ? data.tracks : []);
-    const rars = Array.isArray(data.rars) ? data.rars : [];
     const txts = Array.isArray(data.txts) ? data.txts : [];
-    downloadItems = [...rars, ...txts];
+
+    const mediaDownloads = rawTracks.map((t) => ({
+      title: t.title,
+      file: getMediaFile(t)
+    }));
+
+    downloadItems = [...mediaDownloads, ...txts];
 
     const pinnedGroup = [];
     const allPinnedTitles = new Set();
@@ -920,6 +932,7 @@ media.addEventListener("ended", () => {
 });
 
 media.addEventListener("error", () => {
+  isTransitioning = false;
   if (!media.getAttribute("src")) return;
   const badTrack = tracks[currentIndex];
   console.error("Media failed to load:", badTrack ? getMediaFile(badTrack) : "unknown");

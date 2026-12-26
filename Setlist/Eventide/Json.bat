@@ -2,46 +2,41 @@
 setlocal enabledelayedexpansion
 cd /d "%~dp0"
 
-:: === SET HOW MANY PINNED GROUPS YOU WANT HERE ===
 set "PINNED_COUNT=3"
+
+set "AUDIO_EXTS=*.wav *.mp3 *.ogg *.flac *.m4a *.aac *.wma *.alac *.aiff"
+set "VIDEO_EXTS=*.mp4 *.webm *.mkv *.mov *.avi *.wmv *.m4v *.3gp *.mpeg *.mpg"
 
 set "out=Setlist.json"
 echo {> "%out%"
 
 echo   "tracks": [>> "%out%"
 set "first=1"
-for %%F in (*.wav *.mp3 *.ogg *.flac *.m4a *.mp4 *.webm *.mkv *.mov) do (
+for %%F in (%AUDIO_EXTS% %VIDEO_EXTS%) do (
     if "!first!"=="0" echo     ,>> "%out%"
     set "first=0"
 
     set "mtype=audio"
-    for %%E in (.mp4 .webm .mkv .mov) do (
+    for %%E in (.mp4 .webm .mkv .mov .avi .wmv .m4v .3gp .mpeg .mpg) do (
         if /I "%%~xF"=="%%E" set "mtype=video"
     )
 
     set "cov="
-    if exist "%%~nF.jpg" set "cov=%%~nF.jpg"
-    if not defined cov if exist "%%~nF.jpeg" set "cov=%%~nF.jpeg"
-    if not defined cov if exist "%%~nF.png" set "cov=%%~nF.png"
-    if not defined cov if exist "%%~nF.webp" set "cov=%%~nF.webp"
+    for %%I in (.jpg .jpeg .png .webp .jfif) do (
+        if not defined cov if exist "%%~nF%%I" set "cov=%%~nF%%I"
+    )
+
+    set "T_TITLE=%%~nF"
+    set "T_TITLE=!T_TITLE:"=\"!"
+    set "T_FILE=%%~nxF"
+    set "T_FILE=!T_FILE:"=\"!"
+    set "T_COV=!cov:"=\"!"
 
     echo     {>> "%out%"
-    echo       "title": "%%~nF",>> "%out%"
-    echo       "file": "%%~nxF",>> "%out%"
+    echo       "title": "!T_TITLE!",>> "%out%"
+    echo       "file": "!T_FILE!",>> "%out%"
     echo       "type": "!mtype!",>> "%out%"
-    echo       "cover": "!cov!">> "%out%"
-    echo     }>> "%out%"
-)
-echo   ],>> "%out%"
-
-echo   "rars": [>> "%out%"
-set "first=1"
-for %%R in (*.rar) do (
-    if "!first!"=="0" echo     ,>> "%out%"
-    set "first=0"
-    echo     {>> "%out%"
-    echo       "title": "%%~nR",>> "%out%"
-    echo       "file": "%%~nxR">> "%out%"
+    echo       "cover": "!T_COV!">> "%out%"
     echo     }>> "%out%"
 )
 echo   ],>> "%out%"
@@ -51,16 +46,19 @@ set "first=1"
 for %%T in (*.txt) do (
     if "!first!"=="0" echo     ,>> "%out%"
     set "first=0"
+    set "X_TITLE=%%~nT"
+    set "X_TITLE=!X_TITLE:"=\"!"
+    set "X_FILE=%%~nxT"
+    set "X_FILE=!X_FILE:"=\"!"
     echo     {>> "%out%"
-    echo       "title": "%%~nT",>> "%out%"
-    echo       "file": "%%~nxT">> "%out%"
+    echo       "title": "!X_TITLE!",>> "%out%"
+    echo       "file": "!X_FILE!">> "%out%"
     echo     }>> "%out%"
 )
 echo   ]>> "%out%"
 
 echo }>> "%out%"
 
-:: === GENERATE PINNED 1.json .. PINNED N.json ===
 for /L %%I in (1,1,%PINNED_COUNT%) do (
     if not exist "Pinned %%I.json" (
         echo []> "Pinned %%I.json"
