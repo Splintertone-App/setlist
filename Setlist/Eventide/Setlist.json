@@ -99,6 +99,20 @@
     }
     ,
     {
+      "title": "Splintertone - Stranger In Red - I",
+      "file": "Splintertone - Stranger In Red - I.wav",
+      "type": "audio",
+      "cover": "Splintertone - Stranger In Red - I.jpg"
+    }
+    ,
+    {
+      "title": "Splintertone - Stranger In Red - II",
+      "file": "Splintertone - Stranger In Red - II.wav",
+      "type": "audio",
+      "cover": "Splintertone - Stranger In Red - II.jpg"
+    }
+    ,
+    {
       "title": "Splintertone - Unspoken - I",
       "file": "Splintertone - Unspoken - I.wav",
       "type": "audio",
@@ -195,6 +209,16 @@
     {
       "title": "Splintertone - Runaway Lights - IV",
       "file": "Splintertone - Runaway Lights - IV.txt"
+    }
+    ,
+    {
+      "title": "Splintertone - Stranger In Red - I",
+      "file": "Splintertone - Stranger In Red - I.txt"
+    }
+    ,
+    {
+      "title": "Splintertone - Stranger In Red - II",
+      "file": "Splintertone - Stranger In Red - II.txt"
     }
     ,
     {
