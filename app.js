@@ -434,11 +434,10 @@ function renderDownloads() {
   downloadListEl.innerHTML = visibleItems
     .map((item, idx) => {
       const num = String(idx + 1).padStart(2, "0");
-      const extBadge = getFileExtBadge(item.file);
       return `
         <a class="dl-card" href="${encodeViewedPath(item.file)}" download="${escapeHtml(item.file)}" title="Download ${escapeHtml(item.file)}">
           <div class="dl-meta">
-            <div class="dl-name">[${num}] [${extBadge}] ${escapeHtml(item.title)}</div>
+            <div class="dl-name">[${num}] ${escapeHtml(item.title)}</div>
           </div>
         </a>
       `;
